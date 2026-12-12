@@ -3,43 +3,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tic-Tac-Toe</title>
+    <meta name="theme-color" content="#11131c">
+    <title>Tic Tac Toe — Play a round</title>
     <link rel="stylesheet" href="style.css">
-
 </head>
-
 <body>
+    <main class="game-shell">
+        <header class="page-header">
+            <p class="eyebrow">A LITTLE FRIENDLY RIVALRY</p>
+            <h1>Tic Tac Toe<span class="title-period">.</span></h1>
+            <p class="page-subtitle">Three in a row. One legendary rematch.</p>
+        </header>
 
-    <div class="mssg-container hide">
-        <p id="mssg"> Congratulations! You won the Game</p>
-        <button id="new-bttn">New Game</button>
-    </div>
-
-    <div class="draw-container hide">
-        <p id="draw-mssg"> Ohhh, Game is a Draw!</p>
-        <button id="new-bttn">New Game</button>
-    </div>
-
-    <main class="FullGame hide">
-        <h1 id="heading">Tic Tac Toe</h1>
-        <div class="container">
-            <div class="game">
-                <button class="box"></button>
-                <button class="box"></button>
-                <button class="box"></button>
-                <button class="box"></button>
-                <button class="box"></button>
-                <button class="box"></button>
-                <button class="box"></button>
-                <button class="box"></button>
-                <button class="box"></button>
+        <section class="game-card" aria-label="Tic Tac Toe game">
+            <div class="game-card-top">
+                <span class="game-mode"><span class="live-dot"></span> TWO PLAYER</span>
+                <span class="round-label">MATCH SCORE</span>
             </div>
-        </div>
 
-       <button id="reset-bttn">Reset Game</button>
+            <div class="scoreboard" aria-label="Score">
+                <div class="score-card score-o is-active" id="player-o-card">
+                    <span class="player-symbol" aria-hidden="true">O</span>
+                    <span class="player-name">PLAYER O</span>
+                    <span class="score-value" id="score-o">0</span>
+                </div>
+                <div class="score-divider" aria-hidden="true">—</div>
+                <div class="score-card score-x" id="player-x-card">
+                    <span class="player-symbol" aria-hidden="true">X</span>
+                    <span class="player-name">PLAYER X</span>
+                    <span class="score-value" id="score-x">0</span>
+                </div>
+            </div>
+
+            <p class="turn-indicator" id="turn-indicator" role="status" aria-live="polite">
+                <span class="turn-dot" aria-hidden="true"></span>
+                <span id="turn-message">Player O's turn</span>
+            </p>
+
+            <div class="board" role="group" aria-label="Game board">
+                <button class="cell" type="button" aria-label="Cell 1, empty"></button>
+                <button class="cell" type="button" aria-label="Cell 2, empty"></button>
+                <button class="cell" type="button" aria-label="Cell 3, empty"></button>
+                <button class="cell" type="button" aria-label="Cell 4, empty"></button>
+                <button class="cell" type="button" aria-label="Cell 5, empty"></button>
+                <button class="cell" type="button" aria-label="Cell 6, empty"></button>
+                <button class="cell" type="button" aria-label="Cell 7, empty"></button>
+                <button class="cell" type="button" aria-label="Cell 8, empty"></button>
+                <button class="cell" type="button" aria-label="Cell 9, empty"></button>
+            </div>
+
+            <section class="result-banner" id="result-banner" aria-live="assertive" hidden>
+                <div class="result-icon" id="result-icon" aria-hidden="true">✦</div>
+                <div class="result-copy">
+                    <p class="result-title" id="result-title"></p>
+                    <p class="result-subtitle" id="result-subtitle"></p>
+                </div>
+                <button class="play-again-button" id="play-again-button" type="button">Play again <span aria-hidden="true">↗</span></button>
+            </section>
+
+            <div class="game-actions">
+                <button class="text-button" id="reset-round-button" type="button">
+                    <span aria-hidden="true">↻</span> Reset round
+                </button>
+                <button class="text-button reset-scores-button" id="reset-scores-button" type="button">Reset scores</button>
+            </div>
+        </section>
+
+        <p class="page-footer">TAKE YOUR TIME <span aria-hidden="true">·</span> MAKE YOUR MOVE</p>
     </main>
     <script src="app.js"></script>
-
 </body>
-
 </html>

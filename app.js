@@ -1,150 +1,140 @@
-let boxes = document.querySelectorAll(".box");
-let resetbttn = document.querySelector("#reset-bttn");
-let newGamebttn = document.querySelectorAll("#new-bttn");
-let mssgContainer = document.querySelector(".mssg-container");
-let drawcontainer = document.querySelector(".draw-container");
-let mssg = document.querySelector("#mssg");
-let contain = document.querySelector(".FullGame");
-
-contain.classList.remove("hide");
-
-let track_turnO = true;     // PlayerO and PlayerX
-let count = 0;
+const cells = Array.from(document.querySelectorAll(".cell"));
+const turnMessage = document.querySelector("#turn-message");
+const turnIndicator = document.querySelector("#turn-indicator");
+const playerOCard = document.querySelector("#player-o-card");
+const playerXCard = document.querySelector("#player-x-card");
+const scoreO = document.querySelector("#score-o");
+const scoreX = document.querySelector("#score-x");
+const resultBanner = document.querySelector("#result-banner");
+const resultIcon = document.querySelector("#result-icon");
+const resultTitle = document.querySelector("#result-title");
+const resultSubtitle = document.querySelector("#result-subtitle");
+const playAgainButton = document.querySelector("#play-again-button");
+const resetRoundButton = document.querySelector("#reset-round-button");
+const resetScoresButton = document.querySelector("#reset-scores-button");
 
 const winPatterns = [
-    [0,1,2],
-    [0,3,6],
-    [0,4,8],
-    [1,4,7],
-    [2,5,8],
-    [3,4,5],
-    [6,7,8],
-    [2,4,6]
+    [0, 1, 2],
+    [0, 3, 6],
+    [0, 4, 8],
+    [1, 4, 7],
+    [2, 5, 8],
+    [3, 4, 5],
+    [6, 7, 8],
+    [2, 4, 6]
 ];
 
-const resetGame = () => {
+const scores = { O: 0, X: 0 };
+let board = Array(9).fill("");
+let currentPlayer = "O";
+let gameOver = false;
 
-    contain.classList.remove("hide");
-    track_turnO = true;
-    enableBoxes();
-    mssgContainer.classList.add("hide");
-    drawcontainer.classList.add("hide");
-    count=0;
-
+const updateTurnDisplay = () => {
+    const isPlayerO = currentPlayer === "O";
+    turnMessage.textContent = `Player ${currentPlayer}'s turn`;
+    turnIndicator.classList.toggle("player-x-turn", !isPlayerO);
+    playerOCard.classList.toggle("is-active", isPlayerO);
+    playerXCard.classList.toggle("is-active", !isPlayerO);
 };
 
-boxes.forEach((box) => {
-    box.addEventListener("click", (event) => {
-        if(track_turnO)                
-        {
-            event.target.style.color = "#b0413e";                    // PlayerO turn - Red Circle
-            box.innerText = "O";
-            track_turnO = false;
-        }
+const updateScores = () => {
+    scoreO.textContent = scores.O;
+    scoreX.textContent = scores.X;
+};
 
-        else
-        {
-            event.target.style.color = "#31d810";                   // PlayerX turn - Green Cross
-            box.innerText = "X";
-            track_turnO = true;
-        }
+const updateCell = (cell, index, mark) => {
+    cell.textContent = mark;
+    cell.disabled = true;
+    cell.classList.add(mark === "O" ? "mark-o" : "mark-x", "just-played");
+    cell.setAttribute("aria-label", `Cell ${index + 1}, ${mark}`);
+};
 
-        count++;
-        box.disabled = true;                // Disabling the button, so to make stagnant that game move
-
-        checkWinner();
-        if(count === 9)       gameIsDraw();
-
+const finishGame = (winner, winningPattern) => {
+    gameOver = true;
+    cells.forEach((cell) => {
+        cell.disabled = true;
     });
 
-    
-// checkWinner();
-// The check statement already executed 9 times before click event. As it is outsie the scope of Event Listener 
-// and Event will only get executed at the time of click the one which is inside the EventListener works properly
+    if (winner) {
+        winningPattern.forEach((index) => {
+            cells[index].classList.add("winning-cell");
+        });
+        scores[winner] += 1;
+        updateScores();
+        resultIcon.textContent = "✦";
+        resultTitle.textContent = `Player ${winner} takes the round!`;
+        resultSubtitle.textContent = "Beautifully played. Ready for another?";
+        turnMessage.textContent = `Player ${winner} wins`;
+    } else {
+        resultIcon.textContent = "↔";
+        resultTitle.textContent = "It's a draw!";
+        resultSubtitle.textContent = "Too close to call. Give it another go?";
+        turnMessage.textContent = "Round drawn";
+    }
 
+    resultBanner.hidden = false;
+};
+
+const findWinningPattern = () => winPatterns.find(([first, second, third]) => (
+    board[first] !== "" &&
+    board[first] === board[second] &&
+    board[second] === board[third]
+));
+
+const playMove = (index) => {
+    if (gameOver || board[index] !== "") {
+        return;
+    }
+
+    board[index] = currentPlayer;
+    updateCell(cells[index], index, currentPlayer);
+
+    const winningPattern = findWinningPattern();
+    if (winningPattern) {
+        finishGame(currentPlayer, winningPattern);
+        return;
+    }
+
+    if (board.every((cell) => cell !== "")) {
+        finishGame(null, null);
+        return;
+    }
+
+    currentPlayer = currentPlayer === "O" ? "X" : "O";
+    updateTurnDisplay();
+};
+
+const resetRound = () => {
+    board = Array(9).fill("");
+    currentPlayer = "O";
+    gameOver = false;
+    resultBanner.hidden = true;
+
+    cells.forEach((cell, index) => {
+        cell.disabled = false;
+        cell.textContent = "";
+        cell.classList.remove("mark-o", "mark-x", "just-played", "winning-cell");
+        cell.setAttribute("aria-label", `Cell ${index + 1}, empty`);
+    });
+
+    updateTurnDisplay();
+};
+
+cells.forEach((cell, index) => {
+    cell.addEventListener("click", () => playMove(index));
+    cell.addEventListener("animationend", () => {
+        cell.classList.remove("just-played");
+    });
 });
 
-
-const enableBoxes = () => {
-    for(let box of boxes)
-    {
-        box.disabled = false;
-        box.innerText = "";
-    }
-};
-
-const disableBoxes = () => {
-    for(let box of boxes)
-    {
-        box.disabled = true;
-    }
-};
-
-const showWinner = (winner) => {
-
-    contain.classList.add("hide");
-    mssg.innerText =  `Congratulations! Winner is Player${winner}`;
-    drawcontainer.classList.add("hide");
-    mssgContainer.classList.remove("hide");
-    disableBoxes();
-};
-
-const checkWinner = () => {
-    for(let pattern of winPatterns)
-    {
-        let pos1Val = boxes[pattern[0]].innerText;
-        let pos2Val = boxes[pattern[1]].innerText;
-        let pos3Val = boxes[pattern[2]].innerText;
-
-        if(pos1Val != "" && pos1Val === pos2Val && pos2Val === pos3Val)
-        {
-            showWinner(pos1Val);
-        }
-    }
-};
-
-const gameIsDraw = () => {
-
-    contain.classList.add("hide");
-    mssgContainer.classList.add("hide");
-    drawcontainer.classList.remove("hide");
-};
-
- resetbttn.addEventListener("click", resetGame);
-
- newGamebttn.forEach((newbttn) => {
-    newbttn.addEventListener("click", resetGame);
- });
-
-
- // Mouse Hover Functionalities : 
-
- newGamebttn.forEach((newbttn) => {
-    newbttn.addEventListener("mouseover", (event) => {
-        event.target.style.backgroundColor = "grey";
-
-        setTimeout(() => {
-            event.target.style.backgroundColor = "";
-        }, 500);           //0.5s delay
-    });
- });
-
- 
-resetbttn.addEventListener("mouseover", (event) => {
-    event.target.style.backgroundColor = "grey";
-
-    setTimeout(() => {
-        event.target.style.backgroundColor = "";
-    }, 500);           //0.5s delay
+playAgainButton.addEventListener("click", resetRound);
+resetRoundButton.addEventListener("click", resetRound);
+resetScoresButton.addEventListener("click", () => {
+    scores.O = 0;
+    scores.X = 0;
+    updateScores();
+    resetRound();
 });
 
-
-boxes.forEach((box) => {
-    box.addEventListener("mouseover", (event) => {
-        event.target.style.backgroundColor = "white";
-
-        setTimeout(() => {
-            event.target.style.backgroundColor = "";
-        }, 400);           //0.4s delay
-    });
- });
+updateTurnDisplay();
+updateScores();
