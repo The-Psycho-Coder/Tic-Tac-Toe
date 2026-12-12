@@ -22,3 +22,5 @@ Subsequent pushes to `main` publish automatically. You can also start a deployme
 ## Run locally
 
 Open `index.html` in a browser. No build step or dependencies are required.
+
+Version : 2.0
