@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <div class="celebration" id="celebration" aria-hidden="true"></div>
     <main class="game-shell">
         <header class="page-header">
             <p class="eyebrow">A LITTLE FRIENDLY RIVALRY</p>
@@ -62,6 +63,10 @@
             </section>
 
             <div class="game-actions">
+                <button class="text-button sound-toggle" id="sound-toggle" type="button" aria-pressed="true">
+                    <span aria-hidden="true">♫</span>
+                    <span id="sound-label">Sound on</span>
+                </button>
                 <button class="text-button" id="reset-round-button" type="button">
                     <span aria-hidden="true">↻</span> Reset round
                 </button>
